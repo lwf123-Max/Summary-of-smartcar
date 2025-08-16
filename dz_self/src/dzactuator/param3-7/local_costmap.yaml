@@ -1,0 +1,20 @@
+local_costmap:
+  global_frame: map 
+  robot_base_frame: base_link 
+  update_frequency: 20.0 #代价地图更新频率
+  publish_frequency: 20.0 #代价地图更新频率
+
+  transform_tolerance: 1.0
+  rolling_window: true
+  width: 3.0
+  height: 3.0
+  resolution: 0.01
+  inflation_layer:
+    enabled: true
+    cost_scaling_factor: 10 # 100  cost_scaling_factor调大，可以使得局部路径较平滑，这时 inflation_radius也要调大
+    inflation_radius: 0.1  # 0.25
+  plugins:
+    - {name: static_layer, type: "costmap_2d::StaticLayer"}
+    - {name: obstacle_layer, type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+  

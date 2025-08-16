@@ -1,0 +1,62 @@
+<launch>
+    <node pkg="amcl" type="amcl" name="amcl">
+      <!-- Publish scans from best pose at a max of 10 Hz -->
+      <remap from="scan" to="/lidar_undistortion/scan" />  
+      <param name="transform_tolerance" value="0.1" />
+      <param name="gui_publish_rate" value="10.0"/>
+      <param name="laser_max_beams" value="50"/>
+      <param name="use_map_topic" value="false"/>  
+      <!-- //当设置为true时，AMCL将会订阅map话题，而不是调用服务返回地图。也就是说，当设置为true时，有另外一个节点实时的发布map话题，也就是机器人在实时的进行地图构建，并供给amcl话题使用；当设置为false时，通过map server，也就是调用已经构建完成的地图。在navigation 1.4.2中新加入的参数。 -->
+      <param name="first_map_only" value="true"/>  
+        <!-- //当设置为true时，AMCL将仅仅使用订阅的第一个地图，而不是每次接收到新的时更新为一个新的地图，在navigation 1.4.2中新加入的参数。 -->
+      <param name="tf_broadcast" value="true"/>    <!-- tf_broadcast: 是否广播TF -->
+      <param name="use_map_topic" value="false"/>   <!-- use_map_topic: 是否使用地图话题 -->
+    
+      <param name="min_particles" value="1000"/>
+      <param name="max_particles" value="4000"/>
+      <!-- 4000 -->
+      <!-- KLD采样误差 -->
+      <param name="kld_err" value="0.05"/>
+      <!-- 采样置信度 -->
+      <param name="kld_z" value="0.99"/>
+      <!-- update_min_d: 位移更新最小距离 -->
+      <param name="update_min_d" value="0.1"/>
+      <!-- update_min_a: 角度更新最小距离 -->
+      <param name="update_min_a" value="0.15"/>
+      <!-- resample_interval: 重采样间隔 -->
+      <param name="resample_interval" value="1"/>           <!-- resample_interval: 重采样间隔 -->
+      <param name="transform_tolerance" value="0.1"/>     <!-- transform_tolerance: 变换容差 -->
+      <param name="recovery_alpha_slow" value="0.0"/>         <!-- recovery_alpha_slow: 慢速恢复权重 -->
+      <param name="recovery_alpha_fast" value="0.0"/>         <!-- recovery_alpha_fast: 快速恢复权重 -->
+      <param name="do_beamskip" value="false"/>         <!-- do_beamskip: 是否启用光束跳跃 -->
+      <param name="beam_skip_distance" value="0.5"/>    <!-- beam_skip_distance: 光束跳跃距离 -->
+      <param name="beam_skip_error_threshold" value="0.3"/>     <!-- beam_skip_error_threshold: 光束跳跃误差阈值 -->
+      <param name="gui_publish_rate" value="10.0"/>   <!-- gui_publish_rate: GUI发布频率 -->
+      <param name="save_pose_rate" value="0.5"/>     <!-- save_pose_rate: 保存姿态频率 -->
+    
+      <param name="laser_min_range" value="0.12"/>    <!-- laser_min_range: 激光雷达最小测距范围 -->
+      <param name="laser_max_range" value="4"/>      <!-- laser_max_range: 激光雷达最大测距范围 -->
+      <param name="laser_max_beams" value="80"/>   <!-- laser_max_beams: 激光雷达最大光束数 -->
+      <param name="laser_z_hit" value="0.5"/>   <!-- laser_z_hit: 激光击中权重 -->
+      <param name="laser_z_short" value="0.05"/>   <!-- laser_z_short: 激光短测量权重 -->
+      <param name="laser_z_max" value="0.05"/>   <!-- laser_z_max: 激光最大权重 -->
+      <param name="laser_z_rand" value="0.5"/>   <!-- laser_z_rand: 激光随机测量权重 -->
+      <param name="laser_sigma_hit" value="0.2"/>   <!-- laser_sigma_hit: 激光击中方差 -->
+      <param name="laser_lambda_short" value="0.1"/>  <!-- laser_lambda_short: 激光短测量参数 -->
+      <param name="laser_likelihood_max_dist" value="2.0"/>   <!-- laser_likelihood_max_dist: 激光最大似然距禂 -->
+      <!-- <param name="laser_model_type" value="beam"/>   -->
+      <param name="laser_model_type" value="likelihood_field_prob"/>    <!-- laser_model_type: 激光模型类型 -->
+      <param name="odom_model_type" value="diff-corrected"/>     <!-- odom_model_type: 里程计模型类型 -->
+      <!-- <param name="odom_model_type" value="omni"/> -->
+      <param name="odom_alpha1" value="0.05"/>
+      <param name="odom_alpha2" value="0.05"/>
+      <param name="odom_alpha3" value="0.1"/>
+      <param name="odom_alpha4" value="0.05"/>
+      <param name="odom_alpha5" value="0.03"/>  
+    
+      <param name="initial_pose_x" value="0.0"/>  <!-- initial_pose_x: 初始位置x坐标 -->
+      <param name="initial_pose_y" value="0.0"/>   <!-- initial_pose_y: 初始位置y坐标 -->
+      <param name="initial_pose_a" value="0.0"/>   <!-- initial_pose_a: 初始姿态角度 -->
+      
+    </node>
+    </launch>

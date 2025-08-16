@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<launch>
+  <!-- 不使用amcl的定位,使用gmapping的定位 -->
+  <!-- <include file="$(find dzactuator)/launch/gmapping.launch" /> -->
+	<include file="$(find dzactuator)/launch/amcl.launch" />
+  <node name="map_server" pkg="map_server" type="map_server" args="/home/duzhong/dzacs/src/dzactuator/maps/newmap.yaml" output="screen"/>
+
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <!-- 设置全局路径规划器和局部路径规划器 -->
+		<param name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS" />
+    <param name="base_global_planner" value="global_planner/GlobalPlanner"/>
+    <!-- 全局代价地图和局部代价地图参数 -->
+    <rosparam file="$(find dzactuator)/param3-5/costmap_common.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find dzactuator)/param3-5/costmap_common.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find dzactuator)/param3-5/local_costmap.yaml" command="load" />
+    <rosparam file="$(find dzactuator)/param3-5/global_costmap.yaml" command="load" />
+    <rosparam file="$(find dzactuator)/param3-5/move_base_planner.yaml" command="load" />
+    <!-- 渡众开发人员将move_base的通用配置放在了move_base_planner.yaml，将自己写的路径回放放在了move_base_params.yaml -->
+    <rosparam file="$(find dzactuator)/param3-5/base_global_planner.yaml" command="load"/>
+	  <rosparam file="$(find dzactuator)/param3-5/teb_local_planner.yaml" command="load"/>
+    <remap from="/cmd_vel" to="/cmd_vel_move_base" />
+  </node>
+  <!-- <node pkg="clear_costmap_recovery" type="costmap_cleaner" name="costmap_cleaner" respawn="true" output="screen"/> -->
+  <node pkg="clear_costmap_recovery" type="timer_cleaner" name="timer_cleaner" respawn="true" output="screen"/>
+  <!-- 发布小车真实位姿,使用tf进行map -> base_link坐标转换 -->
+  <!-- <node pkg="map_tf" type="map_tf_node" name="map_tf_node" output="screen" /> -->
+</launch>

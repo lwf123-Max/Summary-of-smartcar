@@ -1,0 +1,16 @@
+<launch>
+    <node name="usb_cam" pkg="usb_cam" type="usb_cam_node" output="log" >
+      <param name="video_device" value="/dev/video0" />
+      <param name="image_width" value="640" />
+      <param name="image_height" value="480" />
+      <param name="pixel_format" value="mjpeg" />		<!--yuyv, uyvy, mjpeg, yuvmono10, rgb24-->
+      <param name="camera_frame_id" value="usb_cam" />
+      <param name="io_method" value="mmap"/>		<!--mmap, read, userptr-->
+      <param name="framerate" type="int" value="120" /> <!-- 设置帧率为 30 -->
+    </node>
+      <!-- 灯光 -->
+      <node name="rknn_pt_light" pkg="rknn_pt_light" type="det_node"/>
+      <!-- 物资+数字 -->
+      <node name="rknn_pt_fifteen" pkg="rknn_pt_fifteen" type="det_fifteen"  />
+      
+  </launch>

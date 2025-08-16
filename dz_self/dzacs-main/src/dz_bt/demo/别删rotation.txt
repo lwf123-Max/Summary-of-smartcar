@@ -1,0 +1,487 @@
+void ptzRotation()
+    {
+        ros::spinOnce();
+        // std::cout<<"2222222222222222"<<std::endl;        
+        double theta_ = tf::getYaw(msgCenter_ptr->car_pose.pose.pose.orientation);
+        double yaw_1 = 512 * (theta_ / (PI / 4));
+        int count = 1;
+        int step = 100;
+        while (ros::ok())
+        {
+            ros::Duration(0.5).sleep();
+            if (msgCenter_ptr->isAutoInspectSiteEnabled)
+            {
+                std::cout << "小车偏航角：" << yaw_1 << std::endl;
+                // std::cout<<"11111111111111111"<<std::endl;
+                target_ptz_pos.linear.x = 2047 + yaw_1 - 1023;
+                if (target_ptz_pos.linear.x < 0)
+                {
+                    target_ptz_pos.linear.x += 4096;
+                }
+                if (target_ptz_pos.linear.x > 4096)
+                {
+                    target_ptz_pos.linear.x -= 4096;
+                }
+                std::cout << "收集过程中的云台位移:" << target_ptz_pos.linear.x << std::endl;
+                target_ptz_pos.linear.y = 2047;
+                msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                if (beatBack())
+                {
+                    findAndFireAtEnemy();
+                }
+                else
+                {
+                    if (count <= 6)
+                    {
+                        ros::Duration(0.5).sleep();
+                        target_ptz_pos.linear.x = 2047 + yaw_1 - 1023 + count * step;
+                        msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                        findAndFireAtEnemy();
+                        count++;
+                    }
+                    // 再右转
+                    else if (count > 6 && count <= 12)
+                    {
+                        ros::Duration(0.5).sleep();
+                        target_ptz_pos.linear.x = 2047 + yaw_1 - 1023 - (count - 6) * step;
+                        msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                        findAndFireAtEnemy();
+                        count++;
+                    }
+                    else
+                    {
+                        count = 1;
+                    }
+                    continue;
+                }
+            }
+        }
+    }
+
+        void ptzRotation() {
+        ros::spinOnce();
+        ros::Rate rate(30);
+        double x_ = msgCenter_ptr->car_pose.pose.pose.position.x;
+        double y_ = msgCenter_ptr->car_pose.pose.pose.position.y;
+        double theta_ = tf::getYaw(msgCenter_ptr->car_pose.pose.pose.orientation);
+        Position middleOfMap = Position(1.2, 4.53, 0, 30, 0.0);
+        while(ros::ok())
+        {
+            if(beatBack())
+            {
+
+            }else{
+                double ptz_theta_1 = 512 * (theta_ / (PI / 4))- 1023;
+                double dx = middleOfMap.pos_x - x_;
+                double dy = middleOfMap.pos_y - y_;
+                double specialYaw = (dx == 0) ? 0 : atan(dx / dy);
+                double ptz_theta_2 = 512 * (specialYaw / (PI / 4));
+                target_ptz_pos.linear.x = 2047 + ptz_theta_1 + ptz_theta_2;
+                target_ptz_pos.linear.y = 2047;
+                msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                findAndFireAtEnemy();
+                rate.sleep();
+            }
+        }
+    }
+
+
+    if (msgCenter_ptr->hit_and_hp.data[2] == 0x02)
+        {
+            std::cout << "左侧" << std::endl;
+            geometry_msgs::Twist twist;
+            twist.linear.x = 1024;
+            twist.linear.y = 2047;
+            twist.angular.x = 3000;
+            twist.angular.y = 3000;
+            msgCenter_ptr->degree_pub.publish(twist);
+            std::cout << "左侧被攻击，进行反击" << std::endl;
+            ros::Duration(0.1).sleep();
+            return true;
+        }
+        // 前侧 2047 2047
+        else if (msgCenter_ptr->hit_and_hp.data[2] == 0x01)
+        {
+            std::cout << "222222" << std::endl;
+            geometry_msgs::Twist twist;
+            twist.linear.x = 2047;
+            twist.linear.y = 2047;
+            twist.angular.x = 3000;
+            twist.angular.y = 3000;
+            msgCenter_ptr->degree_pub.publish(twist);
+            std::cout << "前侧被攻击，进行反击" << std::endl;
+            ros::Duration(0.1).sleep();
+            return true;
+        }
+        // 右侧 3071 2047
+        else if (msgCenter_ptr->hit_and_hp.data[2] == 0x03)
+        {
+            geometry_msgs::Twist twist;
+            twist.linear.x = 3071;
+            twist.linear.y = 2047;
+            twist.angular.x = 3000;
+            twist.angular.y = 3000;
+            msgCenter_ptr->degree_pub.publish(twist);
+            std::cout << "右侧被攻击，进行反击" << std::endl;
+            ros::Duration(0.1).sleep();
+            return true;
+        }
+
+        // 后侧 0 2047
+        else if (msgCenter_ptr->hit_and_hp.data[2] == 0x04)
+        {
+            geometry_msgs::Twist twist;
+            twist.linear.x = 0;
+            twist.linear.y = 2047;
+            twist.angular.x = 3000;
+            twist.angular.y = 3000;
+            msgCenter_ptr->degree_pub.publish(twist);
+            std::cout << "后侧被攻击，进行反击" << std::endl;
+            ros::Duration(0.1).sleep();
+            return true;
+        }
+        else
+        {
+            // std::cout << "未被击中,继续旋转云台,直到被识别物资的云台接管" << std::endl;
+            return false;
+        }
+
+// 转动云台,巡视场地(试图寻找敌人)
+class Gimbal2OtherSide : public BT::SyncActionNode
+{
+public:
+    Gimbal2OtherSide(const std::string& name, const BT::NodeConfiguration& config, MsgCenter* msgCenter_ptr)
+        : BT::SyncActionNode(name, config), msgCenter_ptr(msgCenter_ptr), light_det_copy(std::vector<ai_msgs::Target>{})
+    {
+        // 记录之前的PID参数(初始化)
+        prev_p = msgCenter_ptr->params_server->getParameter<double>("eKp", 10.0);                         // 稳定的比例增益
+        prev_i = msgCenter_ptr->params_server->getParameter<double>("eKi", 0.01);                         // 更低的积分增益
+        prev_d = msgCenter_ptr->params_server->getParameter<double>("eKd", 0.03);                         // 减小的微分增益
+        prev_max_speed = msgCenter_ptr->params_server->getParameter<double>("e_max_speed", 3700);         // 最大速度限制
+        prev_sampling_time = msgCenter_ptr->params_server->getParameter<double>("e_sampling_time", 0.01); // 采样时间 (10Hz)
+
+        // 初始化卡尔曼滤波器
+        kalmanTracker = KalmanBoxTracker();
+        pidController_x = PIDController_(prev_p, prev_i, prev_d);
+        pidController_y = PIDController_(prev_p * 0.6, prev_i * 0.6, prev_d * 0.6);
+        if (!msgCenter_ptr) {
+            ROS_ERROR("msgCenter_ptr is null!");
+            return;
+        }
+        
+        // 检查参数服务器是否有效
+        if (!msgCenter_ptr->params_server) {
+            ROS_ERROR("params_server is not initialized!");
+            return;
+        }
+    }
+
+    static BT::PortsList providedPorts()
+    {
+        return {};
+    }
+
+    BT::NodeStatus tick() override
+    {
+        static bool is_first_time = true;
+        if (is_first_time)
+        {
+            static std::thread ptzRotationThread(std::bind(&Gimbal2OtherSide::ptzRotation, this));
+            // 将线程分离，使其在后台独立运行
+            ptzRotationThread.detach();
+            is_first_time = false;
+            std::cout << "线程已创建" << std::endl;
+        }
+        return BT::NodeStatus::SUCCESS;
+    }
+    
+    void ptzRotation() {
+        ros::Rate rate(20); // 降低控制频率至20Hz
+        Position middleOfMap(1.2, 4.53, 0, 30, 0.0); // 地图上的固定目标点
+        
+        // 平滑控制参数
+        double last_yaw = 2047; // 上一次云台位置
+        const double max_step = 30.0; // 最大单步变化量
+        const double scan_amplitude = 300; // 减小扫描幅度（±约26°）
+        const double scan_period = 5.0; // 扫描周期（秒）
+        
+        // 低通滤波器参数
+        double filtered_yaw = 2047;
+        const double filter_alpha = 0.2; // 低通滤波系数
+        
+        // 扫描状态
+        double scan_phase = 0.0; // 扫描相位
+        const double scan_speed = 2 * M_PI / scan_period; // 角速度
+        ros::spinOnce();
+
+        while (ros::ok()) {
+            rate.sleep();
+
+            if (msgCenter_ptr->isAutoInspectSiteEnabled) {
+                if (beatBack())
+                {
+                    if (msgCenter_ptr->hit_and_hp.data[2] == 0x02){
+                        std::cout << "左侧" << std::endl;
+                        geometry_msgs::Twist twist;
+                        twist.linear.x = 1024;
+                        twist.linear.y = 2047;
+                        twist.angular.x = 3000;
+                        twist.angular.y = 3000;
+                        msgCenter_ptr->degree_pub.publish(twist);
+                        std::cout << "左侧被攻击，进行反击" << std::endl;
+                        findEnemyInspection();
+                        rate.sleep();
+                    }
+                    // 前侧 2047 2047
+                    else if (msgCenter_ptr->hit_and_hp.data[2] == 0x01){
+                        std::cout << "222222" << std::endl;
+                        geometry_msgs::Twist twist;
+                        twist.linear.x = 2047;
+                        twist.linear.y = 2047;
+                        twist.angular.x = 3000;
+                        twist.angular.y = 3000;
+                        msgCenter_ptr->degree_pub.publish(twist);
+                        std::cout << "前侧被攻击，进行反击" << std::endl;
+                        findEnemyInspection();
+                        rate.sleep();
+                    }
+                    // 右侧 3071 2047
+                    else if (msgCenter_ptr->hit_and_hp.data[2] == 0x03){
+                        geometry_msgs::Twist twist;
+                        twist.linear.x = 3071;
+                        twist.linear.y = 2047;
+                        twist.angular.x = 3000;
+                        twist.angular.y = 3000;
+                        msgCenter_ptr->degree_pub.publish(twist);
+                        std::cout << "右侧被攻击，进行反击" << std::endl;
+                        findEnemyInspection();
+                        rate.sleep();
+                    }
+                    // 后侧 0 2047
+                    else if (msgCenter_ptr->hit_and_hp.data[2] == 0x04){
+                        geometry_msgs::Twist twist;
+                        twist.linear.x = 0;
+                        twist.linear.y = 2047;
+                        twist.angular.x = 3000;
+                        twist.angular.y = 3000;
+                        msgCenter_ptr->degree_pub.publish(twist);
+                        std::cout << "后侧被攻击，进行反击" << std::endl;
+                        findEnemyInspection();
+                        rate.sleep();
+                    }
+                }
+                else{
+                    double x_ = msgCenter_ptr->car_pose.pose.pose.position.x;
+                    double y_ = msgCenter_ptr->car_pose.pose.pose.position.y;
+                    double theta_ = tf::getYaw(msgCenter_ptr->car_pose.pose.pose.orientation);
+                    // === 1. 计算小车到目标点的向量 ===
+                    double ptz_theta_1 = 512 * (theta_ / (PI / 4))- 1023;
+                    double dx = middleOfMap.pos_x - x_;
+                    double dy = middleOfMap.pos_y - y_;
+                    double specialYaw = (dx == 0) ? 0 : atan(dx / dy);
+                    double ptz_theta_2 = 512 * (specialYaw / (PI / 4));
+                    target_ptz_pos.linear.x = 2047 + ptz_theta_1 + ptz_theta_2;
+                    target_ptz_pos.linear.y = 2047;
+                    msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                    publishLaser();
+                    rate.sleep();
+                    continue;
+                }
+            }
+        }
+    }
+
+    void findEnemyInspection()
+    {
+        ros::spinOnce();
+        double theta_ = tf::getYaw(msgCenter_ptr->car_pose.pose.pose.orientation);
+        static double step = 100; // 扫描步长
+        static double range_right = 512 * ((theta_ + 0.4) / (PI / 4));
+        static double range_left = 512 * ((PI / 2 - theta_ + 0.4) / (PI / 4));
+        for (int i = 0; i < 6; i++)
+        {
+            target_ptz_pos.linear.x = 2047 - step * i;
+            std::cout << "count < 6 " << target_ptz_pos.linear.x << std::endl;
+            target_ptz_pos.linear.y = 2047;
+            if (target_ptz_pos.linear.x > (2047 - range_left) && target_ptz_pos.linear.x > 0)
+            {
+                // std::cout << "publish count < 5 " << msg.linear.x << std::endl;
+                ros::Duration(0.5).sleep();
+                msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                publishLaser();
+            }
+            else
+            {
+                // 优化，如果已经达到了扫描范围，则停止这个方向的扫描，直接到下一个方向
+                std::cout << "count < 5 已经到了扫描范围，直接到下一个方向" << std::endl;
+                break;
+            }
+        }
+        for (int j = 0; j < 6; j++)
+        {
+            target_ptz_pos.linear.x = 2047 + step * j; // 分步递增坐标
+            // std::cout << "count > 5 " << target_ptz_pos.linear.x << std::endl;
+            target_ptz_pos.linear.y = 2047;
+            if (target_ptz_pos.linear.x < (2047 + range_right) && target_ptz_pos.linear.x < 4096)
+            {
+                ros::Duration(0.5).sleep();
+                msgCenter_ptr->degree_pub.publish(target_ptz_pos);
+                publishLaser();
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+
+    bool beatBack()
+    {
+        ros::spinOnce();
+        if(msgCenter_ptr->hit_and_hp.data.size() > 2)
+        {
+            return (msgCenter_ptr->hit_and_hp.data[2] != 16) ? true : false;
+        }else{
+            return false;
+        }
+    }
+
+    void calculate_offset_center()
+    {
+        ros::spinOnce();
+        msgCenter_ptr->classifyTargetsAndVehicles();
+        // 拷贝一份(车上的灯光)
+        this->light_det_copy = msgCenter_ptr->light_det.targets;
+        int width = 640;
+        int height = 480;
+
+        if (!light_det_copy.empty())
+        {
+            // 从车上的靶子中选择一个最有价值的（比如置信度最高的）来计算偏移量
+            double box_center_x = light_det_copy.begin()->rois[0].rect.x_offset + light_det_copy.begin()->rois[0].rect.width / 2;
+            double box_center_y = light_det_copy.begin()->rois[0].rect.y_offset + light_det_copy.begin()->rois[0].rect.height / 2;
+
+            //========计算敌人偏移量==========//
+            // new:使用卡尔曼滤波计算
+            if (kalmanTracker.is_find)
+            {
+                kalmanTracker.update(
+                    cv::Rect(box_center_x, box_center_y, light_det_copy.begin()->rois[0].rect.width, light_det_copy.begin()->rois[0].rect.height));
+                cv::Rect predict_box = kalmanTracker.predict();
+                msgCenter_ptr->offset_center_x = predict_box.x - width / 2;
+                msgCenter_ptr->offset_center_y = predict_box.y - height / 2 - 10;
+            }
+            else
+            {
+                kalmanTracker.init_Kalman(
+                    cv::Rect(box_center_x, box_center_y, light_det_copy.begin()->rois[0].rect.width, light_det_copy.begin()->rois[0].rect.height));
+                // cv::Rect predict_box = kalmanTracker.predict();
+                msgCenter_ptr->offset_center_x = box_center_x - width / 2;
+                msgCenter_ptr->offset_center_y = box_center_y - height / 2 - 10;
+            }
+        }
+        else
+        {
+            if (kalmanTracker.is_find)
+            {
+                kalmanTracker.update_nobbox();
+                cv::Rect box_state = kalmanTracker.get_state();
+                msgCenter_ptr->offset_center_x = box_state.x - width / 2;
+                msgCenter_ptr->offset_center_y = box_state.y - height / 2 - 10;
+            }
+        }
+    }
+
+    void publishLaser()
+    {
+        ros::spinOnce();
+        ros::Rate rate(20);
+        while(ros::ok())
+        {
+            if (!msgCenter_ptr->light_and_car_det.targets.empty())
+            {
+                calculate_offset_center();
+                double buchan = msgCenter_ptr->params_server->getParameter<double>("buchan", 0.01);
+
+                double offset_x = pidController_x.calculate(msgCenter_ptr->offset_center_x);
+                double offset_y = pidController_y.calculate(msgCenter_ptr->offset_center_y);
+
+                target_ptz_pos.linear.x = msgCenter_ptr->ptz_pos.linear.x + offset_x;
+                target_ptz_pos.linear.y = msgCenter_ptr->ptz_pos.linear.y + offset_y + buchan;
+
+                if (abs(msgCenter_ptr->offset_center_x) < 30 && abs(msgCenter_ptr->offset_center_y) < 30)
+                {
+                    target_ptz_pos.angular.x = 2000;
+                    target_ptz_pos.angular.y = 2000;
+                }
+                else
+                {
+                    target_ptz_pos.angular.x = 3000;
+                    target_ptz_pos.angular.y = 3000;
+                }
+
+                msgCenter_ptr->degree_pub.publish(target_ptz_pos); // 发布云台位姿与舵机速度
+                double offset_center_x_limit = msgCenter_ptr->params_server->getParameter<double>("offset_center_x_limit", 10);
+                double offset_center_y_limit = msgCenter_ptr->params_server->getParameter<double>("offset_center_y_limit", 10);
+
+                if (abs(msgCenter_ptr->offset_center_x) < offset_center_x_limit && abs(msgCenter_ptr->offset_center_y) < offset_center_y_limit)
+                {
+                    std_msgs::UInt8 shotdata;
+                    shotdata.data = 1;
+                    msgCenter_ptr->laser_pub.publish(shotdata);
+                    ros::Duration(0.01).sleep();
+                    shotdata.data = 0;
+                    msgCenter_ptr->laser_pub.publish(shotdata);
+                    rate.sleep();
+                }
+                else if (msgCenter_ptr->light_and_car_det.targets.empty())
+                {
+                    // 未检测到目标
+                    std_msgs::UInt8 shotdata;
+                    shotdata.data = 0;
+                    msgCenter_ptr->laser_pub.publish(shotdata);
+                    rate.sleep();
+                }
+            }
+            else
+            {
+                // std::cout << ": light_and_car_det.targets为空" << std::endl;
+                continue;
+                rate.sleep();
+            }
+        }
+    }
+
+private:
+    MsgCenter* msgCenter_ptr;
+    PIDController_ pidController_x;
+    PIDController_ pidController_y;
+    KalmanBoxTracker kalmanTracker;
+
+    geometry_msgs::Twist target_ptz_pos;
+    std::vector<ai_msgs::Target> light_det_copy;
+    int last_shot_count;
+    int current_shot_count;
+
+    // 记录之前的PID参数
+    double prev_p;
+    double prev_i;
+    double prev_d;
+    double prev_error;
+    double prev_max_speed;
+    double prev_sampling_time;
+};
+
+                // if(msgCenter_ptr->hit_and_hp_ptz.data[2] != 0x10)
+                // {
+                //     auto it = this->number_map.find(std::to_string(msgCenter_ptr->hit_and_hp_ptz.data[2]));
+                //     geometry_msgs::Twist twist;
+                //     twist.linear.x = it->second[0];
+                //     std::cout << "被击中,发布转向数据(x): " << twist.linear.x << std::endl;
+                //     twist.linear.y = it->second[1];
+                //     twist.angular.x = 3000;
+                //     twist.angular.y = 3000;
+                //     msgCenter_ptr->degree_pub_ptz.publish(twist);
+                //     ros::Duration(0.5).sleep();
+                //     findAndFireAtEnemy();
+                // }

@@ -1,0 +1,11 @@
+<launch>
+  <!-- 1 -->
+  <include file="$(find dzactuator)/launch/bringup.launch" />
+  <!-- 2 -->
+  <include file="$(find dzactuator)/launch/dznavigation.launch" />
+  <!-- 3 -->
+  <include file="$(find dzactuator)/launch/rknnpt_all.launch" />
+  <!-- 5 -->
+  <include file="$(find dzactuator)/launch/dzjudgment.launch" />
+  
+ </launch>

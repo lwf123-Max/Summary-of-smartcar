@@ -1,0 +1,84 @@
+point0:
+  x: 0
+  y: 0
+  number: 0
+point1:
+  x: -0.11
+  y: 1.11
+  number: 1
+point2:
+  x: 0.07
+  y: 1.29
+  number: 2
+point3:
+  x: 0.25
+  y: 1.10
+  number: 3
+point4:
+  x: 0.07
+  y: 0.92
+  number: 4
+point5:
+  x: 1.01
+  y: 1.10
+  number: 5
+point6:
+  x: 1.2
+  y: 1.29
+  number: 6
+point7:
+  x: 1.38
+  y: 1.10
+  number: 7
+point8:
+  x: 1.2
+  y: 0.92
+  number: 8
+point9:
+  x: 2.21
+  y: 1.08
+  number: 9
+point10:
+  x: 2.4
+  y: 1.27
+  number: 10
+point11:
+  x: 2.58
+  y: 1.08
+  number: 11
+point12:
+  x: 2.4
+  y: 0.90
+  number: 12
+point13:
+  x: 2.21
+  y: 0
+  number: 13
+point14:
+  x: 2.4
+  y: 0.19
+  number: 14
+point15:
+  x: 2.58
+  y: 0
+  number: 15
+point16:
+  x: 2.4
+  y: -0.18
+  number: 16
+point17:
+  x: 1.01
+  y: -0.05
+  number: 17
+point18:
+  x: 1.21
+  y: 0.15
+  number: 18
+point19:
+  x: 1.39
+  y: -0.05
+  number: 19
+point20:
+  x: 1.21
+  y: -0.22
+  number: 20

@@ -1,0 +1,91 @@
+TebLocalPlannerROS:
+  odom_topic: odom
+  map_frame: /map
+
+  # !!需要调节的重要参数:
+  acc_lim_x: 0.6
+  acc_lim_theta: 2.0
+  max_vel_x: 1  # 1
+  max_vel_x_backwards: 0.5
+  max_vel_theta: 1.0
+  dynamic_obstacle_inflation_dist: 0.3
+  min_obstacle_dist: 0.2 #和障碍物最小距离   0.1
+  inflation_dist: 0.3  # (障碍物膨胀半径) 要大于min_obstacle_dist
+  weight_obstacle: 500.0  # 320.0
+  weight_dynamic_obstacle: 300
+  weight_dynamic_obstacle_inflation: 0.1
+  weight_inflation: 0.1  # 优化过程中， 膨胀区的权重
+
+  weight_optimaltime: 60 #这个参数是最优时间权重，如果大了，那么车会在直道上快速加速，并且路径规划的也会切内道 55
+  weight_acc_lim_x: 1.0
+  weight_acc_lim_theta: 17.0
+  weight_max_vel_x: 2.0 #3.0
+  weight_max_vel_theta: 6.0
+  weight_kinematics_nh: 500 #调整顺应纵向运动和非顺应横向运动（扫射）之间的权衡。
+  weight_kinematics_forward_drive: 500
+  weight_kinematics_turning_radius: 500
+  penalty_epsilon: 0.1 # 0.05 调节这个参数，越大越平滑，越小越锐利，但是会增加计算量
+
+  min_turning_radius: 0.26  # 0.24-0.26 最小转弯半径(硬件参数)
+  is_footprint_dynamic: false
+  footprint_model:
+    type: "polygon"
+    vertices: [[-0.139, -0.07], [-0.139, 0.07], [0.139, 0.07], [0.139, -0.07]]
+
+  yaw_goal_tolerance: 1 #0.1
+  xy_goal_tolerance: 1 #0.3
+  free_goal_vel: false
+
+
+  dt_ref: 0.3
+  dt_hysteresis: 0.1
+  min_samples: 3
+  global_plan_overwrite_orientation: true
+  global_plan_viapoint_sep: 0.1 #
+  max_global_plan_lookahead_dist: 1.5 #考虑优化的全局计划子集的最大长度（累积欧几里得距离）1.5
+  force_reinit_new_goal_dist: 1.0
+  feasibility_check_no_poses: 0 #
+  publish_feedback: false
+  allow_init_with_backwards_motion: false
+  exact_arc_length: false
+  shrink_horizon_backup: true
+  shrink_horizon_min_duration: 10.0
+
+  include_costmap_obstacles: true
+  costmap_obstacles_beh5ind_robot_dist: 1.0
+  include_dynamic_obstacles: true
+  legacy_obstacle_association: false
+  obstacle_association_force_inclusion_factor: 0.5
+  obstacle_association_cutoff_factor: 5
+  costmap_converter_plugin: ""
+  costmap_converter_spin_thread: true
+  costmap_converter_rate: 5.0
+
+  no_inner_iterations: 3
+  no_outer_iterations: 3
+
+  weight_viapoint: 40.0 #
+  weight_adapt_factor: 2.0
+
+  enable_homotopy_class_planning: false
+  enable_multithreading: false
+  max_number_classes: 2 #4 改 2 规划出的最多轨迹数,这个参数是可以解决多个障碍堵路规划抖动问题
+  selection_cost_hysteresis: 1.0
+  selection_obst_cost_scale: 100.0
+  selection_viapoint_cost_scale: 1.0
+  selection_alternative_time_cost: false
+  roadmap_graph_no_samples: 15
+  roadmap_graph_area_width: 5
+  h_signature_prescaler: 1.0
+  h_signature_threshold: 0.1
+  obstacle_heading_threshold: 1.0
+  visualize_hc_graph: false
+  viapoints_all_candidates: true
+  switching_blocking_period: 0.0
+  wheelbase: 0.15  # 小车实际硬件参数(轴距)
+
+
+# 参数解释
+  # min_obstacle_dist: 最小障碍物距离，用于限制机器人与障碍物的最小距离，默认0.5。
+  #          若设置了车辆的轮廓，则不建议使用此参数。使用车辆轮廓配置footprint_model配合膨胀距离即可实现较好效果。
+  #          障碍物惩罚权重很高，TEB不会违背这一最小距离约束，因此会把可以通过的缝隙视作不能通过，并终止运行。

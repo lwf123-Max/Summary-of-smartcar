@@ -1,0 +1,66 @@
+<?xml version="1.0" ?>
+<launch>
+	<node pkg="amcl" type="amcl" name="amcl" output="screen">
+		<param name="min_particles" value="1000"/>	<!--滤波器中的最少粒子数，值越大定位效果越好，但是相应的会增加主控平台的计算资源消耗-->
+		<param name="max_particles" value="5000"/>
+		<!-- KLD采样误差 -->
+		<param name="kld_err" value="0.5"/>  <!-- 0.05 0.5-->
+		<!-- 采样置信度 -->
+		<param name="kld_z" value="0.99"/>
+		<!-- 平移更新阈值 -->
+		<param name="update_min_d" value="0.015"/>
+		<!-- 旋转更新阈值0.3 -->
+		<param name="update_min_a" value="0.01"/> <!-- 0.1 表示 5.7 度  -->
+		
+		<param name="resample_interval" value="0.5"/> <!-- 重采样间隔 -->
+		<param name="transform_tolerance" value="0.1"/> <!-- 坐标系间的转换可以忍受的最大延时 -->
+		<param name="recovery_alpha_slow" value="0.1"/> <!-- recovery_alpha_slow:0.1 慢速恢复权重 -->
+		<param name="recovery_alpha_fast" value="0.001"/>   <!-- recovery_alpha_fast: 0.001快速恢复权重 -->
+		<param name="do_beamskip" value="false"/>         <!-- do_beamskip: 是否启用光束跳跃 -->
+	  	<param name="beam_skip_distance" value="0.2"/>    <!-- beam_skip_distance: 光束跳跃距离 -->
+		<param name="beam_skip_threshold" value="0.4"/>    <!-- beam_skip_distance: 光束跳跃距离 -->
+		<param name="beam_skip_error_threshold" value="0.9"/>     <!-- beam_skip_error_threshold: 光束跳跃误差阈值 -->
+		<param name="gui_publish_rate" value="20.0"/> <!-- Maximum rate (Hz) at which scans and paths are published for visualization, -1.0 to disable. -->
+		<param name="save_pose_rate" value="-1"/>
+		
+		<param name="laser_min_range" value="0.15"/> <!-- laser_min_range: 激光雷达最小测距范围 -->
+		<param name="laser_max_range" value="8.0"/>
+		<!-- 雷达是1360束超高分辨率工业级雷达, angle_increment ≈ 0.004623 -->
+		<param name="laser_max_beams" value="120"/>   <!-- 60 减少激光束数量能提高实时性-->
+		<!-- <param name="laser_z_hit" value="0.5"/> -->
+		<param name="laser_z_hit" value="0.95"/>
+		<param name="laser_z_short" value="0.05"/>
+		<param name="laser_z_max" value="0.05"/>
+		<param name="laser_z_rand" value="0.5"/>
+		<param name="laser_sigma_hit" value="0.2"/>
+		<param name="laser_lambda_short" value="0.1"/>
+		<param name="laser_likelihood_max_dist" value="1.0"/>   
+		
+		<param name="laser_model_type" value="likelihood_field"/>
+		<param name="odom_model_type" value="diff-corrected"/>
+		
+		<param name="odom_alpha1" value="0.8"/>
+		<param name="odom_alpha2" value="0.3"/>
+		<param name="odom_alpha3" value="0.3"/>
+		<param name="odom_alpha4" value="0.05"/>
+		<param name="odom_alpha5" value="0.1"/>
+		<!-- 原参数：0.3 1.2 3.7 0.3 -->
+		
+		<!-- initial_pose -->
+		<param name="initial_pose_x" value="0.0"/>
+		<param name="initial_pose_y" value="0.0"/>
+		<param name="initial_pose_a" value="0.0"/>
+		
+		<param name="initial_cov_xx" value="0.25"/>
+		<param name="initial_cov_yy" value="0.25"/>
+		<param name="initial_cov_aa" value="0.1"/>
+		
+		<param name="tf_broadcast" value="true"/>    <!-- tf_broadcast: 是否广播TF -->
+		<param name="use_map_topic" value="false"/>
+		<param name="first_map_only" value="true"/>     <!-- first_map_only: 仅使用第一张地图 -->
+		<param name="odom_frame_id" value="odom"/>
+		<param name="base_frame_id" value="base_link"/>
+		<param name="global_frame_id" value="map"/>    <!-- global_frame_id: 全局坐标系ID -->
+		<param name="scan_topic_" value="scan"/>
+	</node>
+</launch>

@@ -1,0 +1,51 @@
+<!-- <root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <WaitForStart />
+            <Loop times="10000000">
+                <LoopUntilSuccess>
+                    <Fallback>
+                        <ForceFailure>
+                            <Park name="Go2Shot" message="0.15" />
+                        </ForceFailure>
+                        <DetectEnemyVisibility />
+                        <Stop2Shot />
+                        <WaitForStart />
+                    </Fallback>
+                </LoopUntilSuccess>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+</root> -->
+
+
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <WaitForStart />
+            <Loop times="10000000">
+                <LoopUntilSuccess>
+                    <Fallback>
+                        <ForceFailure>
+                            <Park name="Go2Shot" message="0.15" />
+                        </ForceFailure>
+                        <!-- <DetectEnemyVisibility /> -->
+                        <Stop2Shot />
+                        <SendGoalPointEnemy />
+                        <Inverter>
+                            <DetectEnemyVisibility />
+                        </Inverter>
+                        <ForceFailure>
+                            <Sequence>
+                                <Navigate />
+                                <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                                <ClearCostmap /> <!--如果检测到异常，清除代价地图 -->
+                                <RecoveryNode />
+                            </Sequence>
+                        </ForceFailure>
+                    </Fallback>
+                </LoopUntilSuccess>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+</root>

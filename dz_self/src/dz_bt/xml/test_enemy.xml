@@ -1,0 +1,11 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <Loop times="1000">
+                <delay delay_msec="10">
+                    <ShootMovingTarget />
+                </delay>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+</root>

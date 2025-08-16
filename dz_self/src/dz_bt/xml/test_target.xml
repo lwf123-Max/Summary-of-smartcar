@@ -1,0 +1,42 @@
+<!-- 本文件用于测试打击移动靶功能 -->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <WaitForStart />
+            <SubTree ID="ShootTarget"/>
+        </Sequence>
+    </BehaviorTree>
+    
+    
+    <BehaviorTree ID="ShootTarget">
+        <!-- 导航到打靶区域,直到检查到可以射击 -->
+        <Sequence>
+            <SubTree ID="Nav2Target"/>
+            <CameraAimAtTarget />
+            <MovingTargetShot />
+        </Sequence>
+    </BehaviorTree>
+
+
+    <BehaviorTree ID="Nav2Target"> <!-- 导航行为子树,成功返回SUCCESS -->
+        <Fallback>
+            <ForceFailure>
+                <ChangeGoal2MovingTarget /> <!-- 将当前目标设置为打靶区域,总是返回Failure -->
+            </ForceFailure>
+            <SendGoalPoint name="send_goal_point" /> <!-- 发送当前目标点,总是返回Failure -->
+            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                <Fallback>
+                    <TargetStop />
+                    <Sequence>
+                        <Navigate />
+                        <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                        <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                        <RecoveryNode />
+                        <SendGoalPoint name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                    </Sequence>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Fallback>
+    </BehaviorTree>
+
+</root>

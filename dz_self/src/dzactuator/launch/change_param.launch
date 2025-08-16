@@ -1,0 +1,3 @@
+<launch>      
+      <node pkg="dz_bt" type="change_param" name="change_param" output="screen" respawn="false" />
+ </launch>

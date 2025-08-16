@@ -1,0 +1,126 @@
+point0:
+  x: 0.0
+  y: -0.04
+  yaw: 3.13
+  number: 0
+  importance: 0.0
+point1:
+  x: -0.48
+  y: 0.93
+  yaw: 1.70
+  number: 1
+  importance: 8.0
+point2:
+  x: -0.19
+  y: 1.58
+  yaw: 0.54
+  number: 2
+  importance: 7.0
+point3:
+  x: 0.72
+  y: 0.53
+  yaw: 0.87
+  number: 3
+  importance: 13.0
+point4:
+  x: 0.25
+  y: 0.37
+  yaw: 1.92
+  number: 4
+  importance: 14.0
+point5:
+  x: 0.47
+  y: 0.51
+  yaw: 0.88
+  number: 5
+  importance: 13.0
+point6:
+  x: 1.00
+  y: 1.58
+  yaw: 0.68
+  number: 6
+  importance: 6.0
+point7:
+  x: 1.83
+  y: 0.94
+  yaw: 0.88
+  number: 7
+  importance: 11.0
+point8:
+  x: 1.01
+  y: 0.45
+  yaw: 0.35
+  number: 8
+  importance: 12.0
+point9:
+  x: 1.70
+  y: 1.09
+  yaw: 1.05
+  number: 9
+  importance: 11.0
+point10:
+  x: 2.15
+  y: 1.54  # 1.74
+  yaw: 0.65
+  number: 10
+  importance: 3.0
+point11:
+  x: 2.88
+  y: 0.80
+  yaw: 0.86
+  number: 11
+  importance: 2.0
+point12:
+  x: 1.77
+  y: 0.45
+  yaw: 0
+  number: 12
+  importance: 10.0
+point13:
+  x: 1.70
+  y: 0.17
+  yaw: -0.88
+  number: 13
+  importance: 4.0
+point14:
+  x: 1.79
+  y: 0.62
+  yaw: 0.28
+  number: 14
+  importance: 10.0
+point15:
+  x: 2.93
+  y: 0.22
+  yaw: -1.29
+  number: 15
+  importance: 1.0
+point16:
+  x: 2.16
+  y: -0.54
+  yaw: 0
+  number: 16
+  importance: 3.0
+point17:
+  x: 0.59
+  y: -0.03
+  yaw: 0
+  number: 17
+  importance: 9.0
+point18:
+  x: 1.02
+  y: 0.45
+  yaw: 0.54
+  number: 18
+  importance: 12.0
+point19:
+  x: 1.82
+  y: 0.22
+  yaw: -1.57 #-1.02
+  number: 19
+  importance: 5.0
+point20:
+  x: 1.01
+  y: -0.51
+  yaw: -0.23
+  number: 20
+  importance: 6.0

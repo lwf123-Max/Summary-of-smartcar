@@ -1,0 +1,15 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <Loop times="10000">
+                <ForceSuccess>
+                    <Sequence>
+                        <delay delay_msec="1000">
+                            <PtzRotate />
+                        </delay>
+                    </Sequence>
+                </ForceSuccess>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+</root>

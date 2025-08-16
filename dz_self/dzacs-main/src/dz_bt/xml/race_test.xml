@@ -1,0 +1,16 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <PrintStringNode msg="1.正在测试物资、数字识别节点是否开启"/>
+            <TestMaterialAndNumber />
+            <PrintStringNode msg="2.正在测试靶子、车辆识别节点是否开启"/>
+            <TestLightAndCar />
+            <PrintStringNode msg="3.正在启动打击移动靶程序"/>
+            <LoopUntilSuccess>
+                <ForceFailure>
+                    <ShootMovingTarget />
+                </ForceFailure>
+            </LoopUntilSuccess>
+        </Sequence>
+    </BehaviorTree>
+</root>

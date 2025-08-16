@@ -1,0 +1,105 @@
+########打移动靶########
+kp: 20  # 移动靶的p
+ki: 1  # 移动靶的i
+kd: 0   # 移动靶的d
+max_speed: 3000.0
+sampling_time: 0.01
+area_threthold: 0  # 移动靶和物资数字面积阈值
+confidence_threthold: 0.8 # 移动靶置信度阈值
+# 前往打靶区域时停车的距离阈值
+movingTargetDistance2Park: 0.9
+# 打靶最多射击次数
+max_target_shot_times: 10
+# 打靶补偿位移
+displace_coefficientdouble: 1
+# 打击移动靶时的中心点偏差系数
+centerDC_move: 0.2
+# 打击移动靶时修复靶子相对于相机位置偏差导致的误差
+error_laser_camera: 7
+########打移动靶########
+
+########云台线程的参数########
+# 瞄准的时候对y的补偿
+Compensation: 95
+# 射击间隔
+shootIntervalT: 0.7
+# 反击时识别被打部位的队列大小
+size: 4
+########云台线程的参数########
+
+########打敌人########
+eKp: 0.75 # 敌人的p
+eKi: 0.09  # 敌人的i
+eKd: 1.2  # 敌人的d
+# eKd: 0.0
+e_max_speed: 3000.0
+e_sampling_time: 0.01
+ecar_area_threthold: 100  # 敌人靶子面积的识别阈值
+ecar_confidence_threthold: 0.50 # 敌人靶子置信度阈值
+centerDeviationCoefficient: 0.4 # 打击敌人靶子时的中心点偏差系数
+# 敌人车辆
+car_det_area_threthold: 1000  # 车辆识别框的面积阈值
+car_det_confidence_threthold: 0.60 # 车辆识别框的置信度阈值
+# 打击敌人的最多射击次数
+max_enemy_shot_times: 4
+# 追击敌人点的安全半径
+enemy_safe_radius: 0.6
+# 取点的个数
+enemy_safe_N: 36
+# 打击敌人的时候判断的距离阈值
+enemy_distance_threshold: 9
+# dt
+kelman_dt: 0.08
+# beated状态持续的时长
+beated_last_time: 4.0
+########打敌人########
+# 打移动靶和打敌人共用的参数
+offset_center_x_limit: 10
+offset_center_y_limit: 10
+
+########MsgCenter########
+# bt_file: "/home/duzhong/dzacs/src/dz_bt/xml/test_identify.xml"
+bt_file: "/home/duzhong/dzacs/src/dz_bt/xml/teb_reconfigure.xml"
+# bt_file: "/home/duzhong/dzacs/src/dz_bt/xml/test_thread.xml"
+# bt_file: "/home/duzhong/dzacs/src/dz_bt/xml/main_5.xml"
+# bt_file: "/home/duzhong/dzacs/src/dz_bt/xml/main_6.xml"
+
+# 己方默认物资点
+self_goal1: 3
+self_goal2: 5
+self_goal3: 6
+self_goal4: 7
+
+# 敌方默认物资点
+enemy_goal1: 11
+enemy_goal2: 14
+enemy_goal3: 12
+enemy_goal4: 5
+
+# 己方是红队还是蓝队
+team_color: "red"
+# 是否显示画面(图传)
+draw_fifteen: true
+draw_light: true
+########MsgCenter########
+
+########物资和数字########
+# 识别物资的置信度阈值
+material_confidence_threshold: 0.4
+# 识别数字的置信度阈值
+number_confidence_threshold: 0.5
+# 删除太过边缘的数字和物资的阈值
+# 放大的图片
+exclude_threshold_enlarge: 80
+# 没放大的图片
+exclude_threshold: 60
+# 收集己方物资时裁判系统超时时长
+CollectSelfMaterialTimeOut: 0.5
+# 识别物资时缩小图像的大小
+target_width: 420
+target_height: 280
+########物资和数字########
+
+# 巡逻时提前修改目标点的距离阈值
+distance2switch: 0.7
+pursuit_distance_threshold: 0.3

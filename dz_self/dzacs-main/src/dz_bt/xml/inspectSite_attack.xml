@@ -1,0 +1,91 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <delay delay_msec="1000">
+                <WaitForStart />
+            </delay>
+            <PTZContinuousTracking />
+            <Loop times="10000000">
+                <!-- 检查是否满足退出死循环的条件 -->
+                <!-- 测试用的SUCCESS -->
+                <delay delay_msec="1000">
+                    <ForceSuccess>
+                        <Sequence>
+                            <DetectEnemyVisibility /> <!--检测到敌人,返回SUCCESS,继续执行下一步动作;没检测到,返回FAILURE,直接退出-->
+                            <CalculateEnemyPosition /> <!--根据摄像头算角度,根据雷达算距离和位置-->
+                            <ForceSuccess>
+                                <Sequence>
+                                    <IsTrackEnemyRequired /> <!--判断是否需要追踪,是就返回 SUCCESS,执行追踪具体动作;否就返回FAILUE,退出-->
+                                    <!-- 追踪的具体实现(导航实现的变种) -->
+                                    <Fallback> <!--最后一定返回SUCCESS-->
+                                        <!-- 第一次发送当前目标点,总是返回Failure -->
+                                        <SendGoalPointEnemy />
+                                            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                                                <delay delay_msec="1000">
+                                                    <Fallback>
+                                                        <!--这个fallback用于判断小车是否能停车-->
+                                                        <Fallback> 
+                                                            <!-- 判断能不能看到敌人,如果能则更换目标点并且发送,如果不能就不变 -->
+                                                            <Sequence> <!--判断停车的第一个条件:先判断是否能看到敌人,如果能看到,就更新目标点,判断现在和目标点的距离是否达到特定值,如果达到则停车射击-->
+                                                                <DetectEnemyVisibilitySTOP /> <!--如果没看到敌人,则返回FAILURE直接退出这个Sequence,判断下一个条件-->
+                                                                <CalculateEnemyPosition /> <!--计算距离和敌人的坐标点,返回SUCCESS,计算失败直接返回Failure,继续导航-->
+                                                                <ForceSuccess>
+                                                                    <!--更新当前目标点为敌人的位置,返回SUCCESS-->
+                                                                    <SendGoalPointEnemy name="send_enemy_pose_update" /> 
+                                                                </ForceSuccess>
+                                                                <EnemyStop1 /> <!-- 如果距离到了就返回SUCCESS,Sequence返回SUCCESS,这一层和上一层Fallback直接返回SUCCESS,不再导航,开始打击 -->
+                                                                <!-- 中断导航 -->
+                                                                <InterruptGoalNavigate />
+                                                            </Sequence>
+                                                            <Sequence> <!-- 停车的第二个条件,和当前目标点的距离达到特定值,如果第一个条件符合,第二个条件就不用判断了,第一个条件的优先级更高 -->
+                                                                <EnemyStop2 />  <!-- 如果距离到了就返回SUCCESS,Sequence返回SUCCESS,这一层和上一层Fallback直接返回SUCCESS,不再导航,开始打击 -->
+                                                            </Sequence>
+                                                        </Fallback>
+                                                        <Sequence>
+                                                            <Navigate />
+                                                            <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                                                            <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                                                            <SendGoalPointEnemy name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                                                        </Sequence>
+                                                    </Fallback>
+                                                </delay>
+                                            </LoopUntilSuccess>
+                                    </Fallback>
+                                </Sequence>
+                            </ForceSuccess>
+                            <AttackEnemy />
+                        </Sequence>
+                    </ForceSuccess>
+                </delay>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- <BehaviorTree ID="PursueEnemy">
+        
+    </BehaviorTree> -->
+
+    <!-- 导航行为子树,成功返回SUCCESS -->
+    <BehaviorTree ID="NavGoal"> 
+        <Fallback>
+            <SendGoalPoint name="send_goal_point" /> <!-- 发送当前目标点,总是返回Failure -->
+            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                <Fallback>
+                    <Park name="Go2Collect" message="0.1" />  <!-- 首先尝试停车,如果符合停车条件即停车成功,退出Fallback -->
+                    <Sequence>
+                        <Navigate />
+                        <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                        <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                        <SendGoalPoint name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                    </Sequence>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Fallback>
+    </BehaviorTree>
+</root>
+
+
+<!-- 发送目标点之后,来个循环
+在循环中: 判断能不能停下射击,如果可以直接退出,执行attackEnemy
+如果不行直接向目标点导航,导航过程中,判断是否可以停车:条件:2.和当前目标点的距离达到特定值 1. 先判断是否能看到敌人,如果能看到,就更新目标点,判断现在和目标点的距离是否达到特定值 1>2
+-->

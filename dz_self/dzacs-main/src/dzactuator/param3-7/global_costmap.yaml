@@ -1,0 +1,16 @@
+global_costmap:
+  global_frame: map 
+  robot_base_frame: base_link 
+  update_frequency: 15 
+  publish_frequency: 15 
+  transform_tolerance: 10
+  rolling_window: false
+  resolution: 0.01
+  inflation_layer:
+    enabled: true
+    cost_scaling_factor: 6 #大了下面的半径不起作用
+    inflation_radius: 0.05 #0.3
+  plugins: 
+    - {name: static_layer, type: "costmap_2d::StaticLayer"}
+    - {name: obstacle_layer, type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}

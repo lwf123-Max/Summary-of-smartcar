@@ -1,0 +1,7 @@
+build
+devel
+src/rknn_pt_light/videos
+src/rknn_pt_light/pictures
+info.txt
+error.txt
+log

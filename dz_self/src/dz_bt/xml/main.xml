@@ -1,0 +1,185 @@
+<!-- 策略1:收集所有己方四个物资,收集物资的时候顺手打靶,然后去对面收集物资 -->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <RececiveJudgePoints />
+            <delay delay_msec="1000">
+                <WaitForStart />
+            </delay>
+            <Loop times="4"> <!-- 一定返回SUCCESS-->
+                <Sequence> 
+                    <SubTree ID="NavGoal"/>
+                    <SubTree ID="Identify"/>
+                    <SubTree ID="StrikeTarget" />
+                    <SubTree ID="Go2Base"/>
+                    <ChangeGoal name="Use4Goal" message="4"/>
+                </Sequence>
+            </Loop>
+            <LoopUntilSuccess>
+                <Fallback>
+                    <ZeroMaterial /> <!--若己方物资已被清空,返回success;若己方物资还有东西,则返回FAILURE-->
+                    <ForceFailure>
+                        <Sequence>
+                            <SubTree ID="NavGoal"/>
+                            <SubTree ID="Identify"/>
+                            <SubTree ID="Go2Base"/>
+                        </Sequence>
+                    </ForceFailure>
+                </Fallback>
+            </LoopUntilSuccess>
+            <!-- 检测对面物资是否被收集完了 -->
+            <LoopUntilSuccess>
+                <Fallback>
+                    <DetectEnemyMaterial /> <!--若敌方物资已被清空,返回success;若敌方物资还有东西,则返回FAILURE-->
+                    <ForceFailure>
+                        <Sequence>
+                            <SubTree ID="NavGoal"/>
+                            <SubTree ID="EnemyIdentify"/>
+                            <SubTree ID="FromEnemyGo2Base"/>
+                        </Sequence>
+                    </ForceFailure>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- 导航行为子树,成功返回SUCCESS -->
+    <BehaviorTree ID="NavGoal"> 
+        <Fallback>
+            <SendGoalPoint name="send_goal_point" /> <!-- 发送当前目标点,总是返回Failure -->
+            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                <Fallback>
+                    <ForceFailure>
+                        <AttackEnemyStateMachine />
+                    </ForceFailure> 
+                    <Park name="Go2Collect" message="0.1" />  <!-- 首先尝试停车,如果符合停车条件即停车成功,退出Fallback -->
+                    <Sequence>
+                        <Navigate />
+                        <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                        <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                        <RecoveryNode />
+                        <SendGoalPoint name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                    </Sequence>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Fallback>
+    </BehaviorTree>
+
+    <!-- 回基地导航具体实现 -->
+    <BehaviorTree ID="Nav2Base"> 
+        <Fallback>
+            <SendGoalPoint name="send_goal_point" /> <!-- 发送当前目标点,总是返回Failure -->
+            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                <Fallback>
+                    <ForceFailure>
+                        <AttackEnemyStateMachine />
+                    </ForceFailure> 
+                    <Park name="Go2Base" message="0.2" />  <!-- 首先尝试停车,如果符合停车条件即停车成功,退出Fallback -->
+                    <Sequence>
+                        <Navigate />
+                        <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                        <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                        <RecoveryNode />
+                        <SendGoalPoint name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                    </Sequence>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Fallback>
+    </BehaviorTree>
+    
+    <!-- 收集己方物资后返回基地子树,成功返回SUCCESS -->
+    <BehaviorTree ID="Go2Base">
+        <Sequence>
+            <SelfSetGoal2Base name="SelfSetGoal2Base" />  <!-- 只是将当前目标点currentGoal设置为基地的位置 -->
+            <SubTree ID="Nav2Base"/>
+        </Sequence>
+    </BehaviorTree>
+    
+    <!-- 收集敌方物资后返回基地子树,成功返回SUCCESS -->
+    <BehaviorTree ID="FromEnemyGo2Base">
+        <Sequence>
+            <EnemySetGoal2Base name="EnemySetGoal2Base" />  <!-- 只是将当前目标点currentGoal设置为基地的位置 -->
+            <SubTree ID="Nav2Base"/>
+        </Sequence>
+    </BehaviorTree>
+    
+    <!-- 识别物资和数字的子树,成功返回SUCCESS -->
+    <BehaviorTree ID="Identify">
+        <Sequence>
+            <IsEnlarge />
+            <PTZRotationRough />
+            <delay delay_msec="1000">
+            <LoopUntilSuccess>
+                <Fallback>               
+                    <!-- 如果收集物资返回失败，则尝试识别数字 -->
+                    <IdentifyMaterial /> 
+                    <!-- 识别数字失败则转动云台 -->
+                    <IdentifyNumber />
+                    <!-- 转动云台之后返回失败，直到转动了指定的次数，就返回成功 -->
+                    <PTZRotationSlight />
+                </Fallback>
+            </LoopUntilSuccess>
+            </delay>
+            <PTZback />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- 识别敌人物资和数字的子树,成功返回SUCCESS -->
+    <BehaviorTree ID="EnemyIdentify">
+        <Sequence>
+            <IsEnlarge />
+            <PTZRotationRoughEnemy />
+            <delay delay_msec="1000">
+                <LoopUntilSuccess>
+                    <Fallback>               
+                        <!-- 如果收集物资返回失败，则尝试识别数字 -->
+                        <IdentifyMaterial /> 
+                        <!-- 识别数字失败则转动云台 -->
+                        <IdentifyNumber />
+                        <!-- 转动云台之后返回失败，直到转动了指定的次数，就返回成功 -->
+                        <PTZRotationSlight />
+                    </Fallback>
+                </LoopUntilSuccess>
+            </delay>
+            <PTZback />
+        </Sequence>
+    </BehaviorTree>
+
+    <!-- 导航到打靶点的子树,成功返回SUCCESS -->
+    <BehaviorTree ID="NavTarget">
+        <Fallback>
+            <ForceFailure> <!-- 总是返回Failure --> 
+                <ChangeGoal2MovingTarget /> <!-- 将当前目标设置为打靶区域,返回SUCCESS -->
+            </ForceFailure>
+            <SendGoalPoint name="send_goal_point" /> <!-- 发送当前目标点,总是返回Failure -->
+            <LoopUntilSuccess> <!-- 一直循环，成功到达目标点的时候会返回SUCCESS -->
+                <Fallback>
+                    <ForceFailure>
+                        <AttackEnemyStateMachine />
+                    </ForceFailure> 
+                    <TargetStop />
+                    <Sequence>
+                        <Navigate />
+                        <CheckForException /> <!-- 检测是否接收到异常信号,如果发生异常则返回SUCCESS继续执行下去 -->
+                        <ClearCostmap /> <!-- 如果检测到异常，清除代价地图 -->
+                        <RecoveryNode />
+                        <SendGoalPoint name="recovery_send_goal_point"/> <!-- 重新发送目标点，总是返回Failure -->
+                    </Sequence>
+                </Fallback>
+            </LoopUntilSuccess>
+        </Fallback>
+    </BehaviorTree>
+
+    <!-- 打靶子的子树 -->
+    <BehaviorTree ID="StrikeTarget">
+        <ForceSuccess>
+            <Sequence>
+                <IsShootTargetRequired /> <!-- 判断当前前往的物资点是不是适合打靶的点,如果是,返回SUCCESS继续执行下一步,如果不是,返回FAILURE直接退出 --> 
+                <SubTree ID="NavTarget"/>
+                <CameraAimAtTarget /> <!-- 返回SUCCESS -->
+                <TestMovingTargetShot /> <!-- 返回SUCCESS -->
+            </Sequence>
+        </ForceSuccess>
+    </BehaviorTree>
+
+</root>

@@ -1,0 +1,25 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <Sequence>
+            <Loop times="100">
+                <ForceSuccess>
+                    <delay delay_msec="1000">
+                        <AttackEnemyStateMachine />
+                    </delay>
+                </ForceSuccess>
+            </Loop>
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="pursuit">
+        <!-- 看到灯光就瞄准,直接射 -->
+         <!-- AimAtEnemy:看的到灯直接射,看不到灯看车,什么都看不到就云台转到上一个位置(第一次执行就是中点) -->
+        <AimAtEnemy />
+        <Fallback>
+            <循环>
+                <计算敌人位置并判断是不是要追踪 />
+                <发点导航(1hz)的同时要AimAtEnemy(10hz)>
+            </循环>
+        </Fallback>
+    </BehaviorTree>
+</root>

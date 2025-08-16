@@ -1,0 +1,24 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+    <BehaviorTree ID="MainTree">
+        <SubTree ID="Identify"/>
+    </BehaviorTree>
+
+    <!-- 识别物资和数字的子树,成功返回SUCCESS -->
+    <BehaviorTree ID="Identify">
+        <Sequence>
+            <LoopUntilSuccess>
+                <delay delay_msec="1000">
+                    <Fallback>
+                        <Fallback>
+                            <IdentifyMaterial /> 
+                            <IdentifyNumber />
+                        </Fallback>
+                        <ForceFailure>
+                            <WaitForStart />
+                        </ForceFailure>
+                    </Fallback>
+                </delay>
+            </LoopUntilSuccess>
+        </Sequence>
+    </BehaviorTree>
+</root>
